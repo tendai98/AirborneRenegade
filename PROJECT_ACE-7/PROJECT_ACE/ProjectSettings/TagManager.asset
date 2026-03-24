@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 2
+  tags:
+  - ground
+  - ground_target_1
+  - ground_terrain
+  - SAM
+  - f16
+  - M29
+  - F4
+  - TEST1-GROUND
+  - TEST2-GROUND
+  - TEST3-GROUND
+  - TEST4-GROUND
+  - TEST1-AIR
+  - TEST2-AIR
+  - TEST3-AIR
+  - TEST1-RADAR
+  - TEST2-RADAR
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0

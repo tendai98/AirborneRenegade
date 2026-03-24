@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 2
+  tags:
+  - ground
+  - F16-RENEGADE
+  - S300-RADAR
+  - S300-GROUND
+  - S300-GROUND-RADAR
+  - S300
+  - S300-GROUND-RADAR:SEARCH-MODE
+  - S300-GROUND-RADAR:RADAR-LOCK
+  - S300-GROUND-RADAR:FIRE-CONTROL
+  - SAM
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
