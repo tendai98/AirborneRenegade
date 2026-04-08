@@ -1,144 +1,106 @@
 # Airborne Renegade
 
-Airborne Renegade is a prototype flight simulator / combat-systems project built in Unity and supported by separate HOTAS hardware code. This repository is not a single clean Unity project with one linear codebase; it is a project history. The folders capture different stages of the simulator as new systems were introduced, reorganized, or split into dedicated builds.
+Airborne Renegade is a prototype combat flight-sim project built in Unity and supported by separate HOTAS firmware. This README pack is deliberately **code-first**: it explains what the major scripts do, how the subsystems talk to each other, and why the project is structured the way it is.
 
-This documentation pack is written to help you understand the repository **as an evolving system**, not just as a collection of folders. It focuses on the **code**, **core subsystems**, **feature growth**, and the assets that support them.
+The repo contains many historical Unity project snapshots (`PROJECT_ACE-1` through `PROJECT_ACE-8`) plus hardware controller firmware under `HOTAS_SYSTEM_CODE`. The densest and most integrated implementation lives in:
 
-Project site: <https://airbornerenegade.tendaibhebhe.com/>
+- `PROJECT_ACE-8/PROJECT_ACE`
 
-## How to read this repo
+That is the build this documentation focuses on.
 
-The repo makes the most sense if you read it in this order:
+## What this documentation is trying to do
 
-1. **Latest integrated build**
-   - [`PROJECT_ACE-8/PROJECT_ACE/README.md`](PROJECT_ACE-8/PROJECT_ACE/README.md)
-   - This is the best place to understand the project as a whole.
+This is **not** mainly a navigation guide. It is a technical walkthrough of the project as a collection of working subsystems:
 
-2. **Subsystem breakdown of the latest build**
-   - [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/README.md)
-   - [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/README.md)
-   - [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md)
-   - [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Art/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Art/README.md)
-   - [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Prefabs/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Prefabs/README.md)
-
-3. **Hardware interface**
-   - [`HOTAS_SYSTEM_CODE/README.md`](HOTAS_SYSTEM_CODE/README.md)
-
-4. **Repository evolution**
-   - [`PROJECT_ACE-1/README.md`](PROJECT_ACE-1/README.md)
-   - [`PROJECT_ACE-2/README.md`](PROJECT_ACE-2/README.md)
-   - [`PROJECT_ACE-3/README.md`](PROJECT_ACE-3/README.md)
-   - [`PROJECT_ACE-4/README.md`](PROJECT_ACE-4/README.md)
-   - [`PROJECT_ACE-5/ACE_FLCS/README.md`](PROJECT_ACE-5/ACE_FLCS/README.md)
-   - [`PROJECT_ACE-6/ACE_FLCS/README.md`](PROJECT_ACE-6/ACE_FLCS/README.md)
-   - [`PROJECT_ACE-7/README.md`](PROJECT_ACE-7/README.md)
-
-## Repository map
-
-### HOTAS_SYSTEM_CODE
-Contains the side-stick controller firmware. This is the hardware-facing part of the project: analog stick axes, mode switches, slew controls, and button state packaging for the simulator.
-
-### PROJECT_ACE-1 to PROJECT_ACE-4
-These appear to be earlier Unity snapshots where the project is still organized around a compact `ACE` package. The important story in these folders is not polish; it is the emergence of the base flight model, airplane controller, and input structure.
-
-### PROJECT_ACE-5 and PROJECT_ACE-6
-These introduce an `ACE_FLCS` project layout. These folders are useful if you want to inspect the point where the project becomes more explicitly focused on the flight-control-computer side of the simulator.
-
-### PROJECT_ACE-7
-Acts like a bridge folder, containing both `ACE_FLCS` and `PROJECT_ACE`. Read this as a transitional stage where multiple branches of the simulator architecture were being carried at the same time.
-
-### PROJECT_ACE-8/PROJECT_ACE
-This is the most complete and most useful build in the repository. It contains the strongest evidence of an integrated combat-simulator architecture:
-- airplane physics and characteristics
-- engines and control surfaces
-- wheels / landing gear interaction
-- input abstraction and HOTAS integration
-- flight-system data export
-- status system export
+- flight physics and aircraft state
+- engine, throttle, fuel, and startup logic
+- control surfaces and landing gear
+- wheels and ground handling
+- HOTAS integration
 - radar, RWR, and targeting pod logic
-- terrain warning
-- countermeasures
-- weapons and stores management
-- enemy SAM / radar behavior
-- scenes, art, audio, images, and prefabs
+- stores management, gun, and missile behavior
+- cockpit/status export to other computers
+- terrain warning and countermeasures
+- enemy SAM behavior
 
-## Core architecture
+## Architecture at a glance
 
-Airborne Renegade is best understood as **several interacting layers**:
+The project behaves like a small distributed simulation system rather than a single isolated Unity scene.
 
-### 1. Vehicle simulation layer
-This is where the aircraft body, rigidbody handling, characteristics, thrust, drag, lift, pitch, roll, yaw, braking, and control-surface motion are defined.
+1. **External controls**  
+   Separate microcontroller code reads the sidestick and throttle hardware and exposes the state to Unity.
 
-### 2. Pilot input layer
-This layer normalizes keyboard and HOTAS inputs into simulator controls such as pitch, roll, yaw, throttle, flaps, wheel brakes, gear actions, sensor slewing, and trim behavior.
+2. **Input integration layer**  
+   Unity scripts read keyboard input or HOTAS data, normalize it, and turn it into pitch/roll/yaw/throttle/brake/flap intent.
 
-### 3. Avionics and situational awareness layer
-This includes radar scanning, radar-warning-receiver behavior, targeting pod slewing, and warning logic such as pull-up / altitude alerts.
+3. **Aircraft core**  
+   `AirplaneController` coordinates engines, wheels, control surfaces, and aerodynamic characteristics.
 
-### 4. Combat and stores layer
-This layer decides what is loaded, what is armed, what mode the aircraft is in, and how weapons are released.
+4. **Avionics and mission systems**  
+   Radar, RWR, targeting pod, terrain warning, and stores management operate as separate scripts hanging off the aircraft.
 
-### 5. External system / telemetry layer
-Some systems export aircraft state or cockpit-like data over UDP or HTTP-adjacent interfaces. This matters because the project is bigger than an isolated Unity scene; it behaves more like a simulator platform with external displays or companion modules.
+5. **Display / companion computer output**  
+   Several scripts continuously export state over UDP or TCP to external computers, dashboards, or display devices.
 
-### 6. Threat / mission layer
-Enemy radar and SAM systems create a hostile environment for the player aircraft, enabling air-to-air and air-to-ground mission scenarios.
+## Read the project in this order
 
-## What is actually important in this repo
+### 1. Current integrated build
+- [PROJECT_ACE-8 / PROJECT_ACE README](PROJECT_ACE-8/PROJECT_ACE/README.md)
 
-This repo contains a lot of Unity project structure, but the real value is in the custom code and the way it is split into aircraft subsystems. The key files and folders to understand are:
+### 2. Code architecture
+- [Code overview](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/README.md)
+- [Controller](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Controller/README.md)
+- [Characteristics](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Characteristics/README.md)
+- [Scripts overview](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md)
 
-- `Assets/ACE/Code/Characteristics`
-- `Assets/ACE/Code/Controller`
-- `Assets/ACE/Code/Scripts/CMDS`
-- `Assets/ACE/Code/Scripts/ControlSurfaces`
-- `Assets/ACE/Code/Scripts/Enemy`
-- `Assets/ACE/Code/Scripts/Engine`
-- `Assets/ACE/Code/Scripts/FlightSystem`
-- `Assets/ACE/Code/Scripts/HOTAS`
-- `Assets/ACE/Code/Scripts/Input`
-- `Assets/ACE/Code/Scripts/Sensors`
-- `Assets/ACE/Code/Scripts/StatusSystemManager`
-- `Assets/ACE/Code/Scripts/TerrainWarningSystem`
-- `Assets/ACE/Code/Scripts/WeaponSystem`
-- `Assets/ACE/Code/Scripts/Wheels`
+### 3. Flight and vehicle subsystems
+- [Input](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Input/README.md)
+- [HOTAS integration](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/HOTAS/README.md)
+- [Engine](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Engine/README.md)
+- [Control surfaces](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/ControlSurfaces/README.md)
+- [Wheels](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Wheels/README.md)
+- [Flight data export](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/FlightSystem/README.md)
 
-## Suggested documentation path
+### 4. Sensors and mission systems
+- [Sensors overview](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Sensors/README.md)
+- [Radar](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Sensors/Radar/README.md)
+- [RWR](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Sensors/RWRSystem/README.md)
+- [Targeting pod / EO sensor](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Sensors/TGTP/README.md)
 
-If you only want the shortest useful path:
+### 5. Weapons and support systems
+- [Weapon system](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/WeaponSystem/README.md)
+- [Status export](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/StatusSystemManager/README.md)
+- [Terrain warning](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/TerrainWarningSystem/README.md)
+- [Countermeasures](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/CMDS/README.md)
+- [Enemy / S300X](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/Enemy/README.md)
 
-- Start here: [`PROJECT_ACE-8/PROJECT_ACE/README.md`](PROJECT_ACE-8/PROJECT_ACE/README.md)
-- Then read: [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md)
-- Then read: [`HOTAS_SYSTEM_CODE/README.md`](HOTAS_SYSTEM_CODE/README.md)
+### 6. Hardware controller firmware
+- [HOTAS system code](HOTAS_SYSTEM_CODE/README.md)
 
-If you want the history:
+## How to think about the code
 
-- Start with [`PROJECT_ACE-1/README.md`](PROJECT_ACE-1/README.md)
-- Jump to [`PROJECT_ACE-5/ACE_FLCS/README.md`](PROJECT_ACE-5/ACE_FLCS/README.md)
-- Then end with [`PROJECT_ACE-8/PROJECT_ACE/README.md`](PROJECT_ACE-8/PROJECT_ACE/README.md)
+A good mental model for this repo is:
 
-## Notes on repo style
+- **MonoBehaviours as modules**
+- **tags and simple string protocols as interfaces**
+- **threads plus sockets as the external I/O layer**
+- **inspector wiring instead of heavy framework code**
+- **prototype-first realism rather than production-grade architecture**
 
-This repository appears to preserve working versions and experiments rather than being trimmed into a single canonical source tree. That means:
-- duplicated ideas across versions are expected
-- some systems move between layouts
-- some folders are more useful as historical checkpoints than as active codebases
+That means the project is easy to follow once you accept that each script usually owns one clear responsibility, but it also means a lot of state is distributed across components, Unity Inspector references, GameObject tags, and ad-hoc network messages.
 
-That is normal for an R&D-heavy personal simulator project.
+## Versioning note
 
-## Documentation index
+The older `PROJECT_ACE-*` folders are valuable because they show the feature buildup over time, but the most complete picture of the system is in `PROJECT_ACE-8/PROJECT_ACE`. For documentation aimed at understanding the codebase, start there first.
 
-- [`HOTAS_SYSTEM_CODE/README.md`](HOTAS_SYSTEM_CODE/README.md)
-- [`PROJECT_ACE-1/README.md`](PROJECT_ACE-1/README.md)
-- [`PROJECT_ACE-2/README.md`](PROJECT_ACE-2/README.md)
-- [`PROJECT_ACE-3/README.md`](PROJECT_ACE-3/README.md)
-- [`PROJECT_ACE-4/README.md`](PROJECT_ACE-4/README.md)
-- [`PROJECT_ACE-5/ACE_FLCS/README.md`](PROJECT_ACE-5/ACE_FLCS/README.md)
-- [`PROJECT_ACE-6/ACE_FLCS/README.md`](PROJECT_ACE-6/ACE_FLCS/README.md)
-- [`PROJECT_ACE-7/README.md`](PROJECT_ACE-7/README.md)
-- [`PROJECT_ACE-8/PROJECT_ACE/README.md`](PROJECT_ACE-8/PROJECT_ACE/README.md)
-- [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/README.md)
-- [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/README.md)
-- [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md)
-- [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Art/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Art/README.md)
-- [`PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Prefabs/README.md`](PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Prefabs/README.md)
+## Honest notes
+
+This project reads like a serious prototype, not a polished engine framework. That matters:
+
+- several systems use hard-coded IP addresses and ports
+- multiple scripts spin their own threads for network transmission
+- some keyboard paths are active while HOTAS paths exist but are commented out
+- several systems use string tags and encoded status strings instead of typed message contracts
+- some features are clearly “good enough to prove the subsystem” rather than final implementations
+
+That is not a flaw in the documentation. It is part of what the code is.

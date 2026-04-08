@@ -1,62 +1,74 @@
-# HOTAS System Code
+# HOTAS system code
 
-This folder contains the hardware-side controller code for Airborne Renegade.
+Folders:
+- `SIDESTICKCONTROLLER`
+- `THROTTLE_CONTROLLER`
 
-## What this folder is for
-
-The Unity simulator is not only driven by keyboard input. This project also includes a custom side-stick / HOTAS-style input device. The firmware in this folder reads analog and digital controls, stabilizes noisy values, and packages the state into a framed serial message that the rest of the project can consume.
-
-If you want to understand how the simulator crosses over into real hardware, this is the place to start.
-
-## Main file
+Each folder contains a single Arduino-style firmware sketch:
 
 - `SIDESTICKCONTROLLER/SIDESTICKCONTROLLER.ino`
+- `THROTTLE_CONTROLLER/THROTTLE_CONTROLLER.ino`
 
-## What the firmware reads
+## What this code is doing
 
-The side-stick controller handles a mix of:
+The firmware side of the project is split into two devices.
 
-- analog stick axes
-- analog slew / sensor controls
-- buttons
-- mode toggles
-- radar / TGP related switches
+## 1. Sidestick controller
 
-The code uses averaging to smooth the primary stick values before they are transmitted.
+### What it reads
+The sidestick firmware reads:
+- stick X and Y analog positions
+- stick switch
+- radar, TGP, AGM, AAM, and radar-mode buttons
+- weapon release / trigger button
+- TGP slew-rate analog input
+- four slew direction inputs
 
-## Output format
+### What it outputs
+It prints a colon-delimited serial packet bracketed by:
+- `RCP-SOD`
+- `RCP-EOD`
 
-The firmware builds a colon-delimited payload that starts with a header and ends with a footer:
+### Why it is built this way
+The sidestick needs to carry more than just pitch/roll. It is also acting like a small avionics command controller for:
+- radar mode
+- TGP enable
+- weapon release
+- sensor slew
+- capture / trigger input
 
-- start marker: `RCP-SOD`
-- end marker: `RCP-EOD`
+That is why the packet includes many digital states in addition to the main analog stick axes.
 
-Between those markers, the controller publishes the live control state.
+## 2. Throttle controller
 
-That gives the rest of the simulator a simple message format that is easy to parse and easy to inspect during debugging.
+### What it reads
+The throttle firmware reads:
+- throttle analog position
+- RWR power
+- engine start
+- EPU power
+- main power
+- CMDS / target-management / DMS buttons
+- master arm
+- parking brake
+- landing gear
 
-## Why this matters
+### What it exposes
+It runs a Wi-Fi access point and serves the control state over HTTP at:
+- `/inputs`
 
-This code is important because it shows that Airborne Renegade was not just a Unity scene with keyboard bindings. It was being treated more like a simulator platform with dedicated control hardware.
+### Why it is built this way
+The throttle module groups together the cockpit panel and system-management style controls. Serving a simple colon-delimited string over HTTP makes it easy for Unity to poll without needing a custom embedded network stack.
 
-The HOTAS path also explains why the Unity code contains separate input abstractions instead of hard-coding everything directly into the aircraft script.
+## Why the hardware is split
 
-## Read together with
+The separation makes architectural sense:
 
-To see how this hardware is consumed inside the simulator, read these next:
+- **sidestick module** -> high-rate control + trigger / slew inputs
+- **throttle module** -> throttle and panel switch state
 
-- [`../PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md`](../PROJECT_ACE-8/PROJECT_ACE/Assets/ACE/Code/Scripts/README.md)
-- Look specifically for:
-  - `HOTAS`
-  - `BaseAirplaneInput`
-  - `FlightSystem`
+That split is mirrored exactly in `HOTAS.cs` on the Unity side.
 
-## Suggested future cleanup
+## Why this folder matters
 
-If this repo is ever refactored, a good documentation improvement would be:
-
-- a clear pin map table
-- a payload field reference
-- a diagram showing firmware -> transport -> Unity parser -> aircraft systems
-
-Even without that cleanup, this folder is already valuable because it captures the hardware interface concept clearly.
+Airborne Renegade is not only a Unity combat sim prototype. It is also a custom cockpit interface project. These firmware sketches are what make that statement true.

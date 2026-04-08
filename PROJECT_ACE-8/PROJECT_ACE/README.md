@@ -1,93 +1,51 @@
 # PROJECT_ACE-8 / PROJECT_ACE
 
-This is the most important folder in the repository.
+This folder is the current integrated implementation of Airborne Renegade.
 
-If you only have time to understand one version of Airborne Renegade, start here.
+If you only want to understand one version of the simulator, start here.
 
-## Why this is the main reference build
+## What this build contains
 
-This version contains the clearest evidence of the project becoming a full simulator platform rather than just a controllable aircraft prototype.
+This build pulls together the project’s major ideas into one Unity package:
 
-The project has:
-- a stronger code hierarchy
-- separate subsystem folders
-- aircraft characteristics and physics handling
-- avionics and sensor logic
-- weapons and stores logic
-- threat behavior
-- mission scenes
-- audio, image, material, and prefab assets
+- an aircraft controller built on Rigidbody physics
+- aircraft characteristic calculations for lift, drag, speed, and torque
+- separate scripts for engine, wheels, and moving surfaces
+- avionics-style systems for radar, RWR, targeting pod, and warnings
+- weapons and stores behavior
+- enemy SAM logic
+- network output to external dashboards / computers
+- integration with external HOTAS hardware
 
-## Top-level project structure
+## Why this version matters
 
-This Unity project includes the expected Unity folders and solution files, but the important part is the `Assets` tree.
+Earlier project folders are useful historically, but this one is where the repo stops being just a set of experiments and starts looking like a connected simulator stack.
 
-Inside `Assets`, the custom project content is centered around:
+The code here shows the project’s actual architectural pattern:
 
-- `ACE`
-- `ConeCollider`
-- other Unity-side support content
+- hardware controllers provide raw control state
+- Unity turns that state into aircraft input
+- the aircraft controller applies forces, torques, and surface motion
+- avionics and weapons scripts layer mission behavior on top
+- external computers receive telemetry, pod imagery, and status data
 
-The `ACE` folder is the real heart of the project.
+## Important folders
 
-## The `ACE` package
+- [Assets/ACE/Code](Assets/ACE/Code/README.md) — code overview
+- `Assets/ACE/Scenes` — mission scenes and test scenes
+- `Assets/ACE/Prefabs` — aircraft, missile, and mission prefabs
+- `Assets/ACE/Art` — materials, textures, UI, and media assets
 
-Go here next:
+## The core runtime chain
 
-- [`Assets/ACE/README.md`](Assets/ACE/README.md)
+A useful simplified chain is:
 
-Inside `Assets/ACE`, the main areas are:
+`HOTAS firmware -> HOTAS.cs -> BaseAirplaneInput -> AirplaneController -> Engines / Wheels / ControlSurfaces / AirplaneCharacteristics`
 
-- `Art`
-- `Code`
-- `Prefabs`
-- `Scenes`
+Then on top of that:
 
-That split is a good summary of the project:
-- **Art** = media and presentation assets
-- **Code** = the simulator logic
-- **Prefabs** = reusable aircraft, threat, and weapon objects
-- **Scenes** = mission contexts
+`Flight state -> Radar / RWR / TGP / Weapon system / Status output / Warning systems`
 
-## What this version appears to support
+## What to read next
 
-From the code and asset structure, this build supports a fairly ambitious simulator feature set:
-
-- aircraft control and rigidbody-based flight behavior
-- engine and throttle behavior
-- landing gear / wheels
-- flaps, elevators, air brakes, and other surfaces
-- keyboard and HOTAS-style input paths
-- a flight-system data export path
-- a status export path
-- radar
-- radar warning receiver
-- targeting pod / sensor slewing
-- terrain warning
-- countermeasures
-- weapons control
-- stores management
-- enemy radar and SAM systems
-- air-to-air and air-to-ground mission scenes
-
-## How to read this version
-
-Recommended order:
-
-1. [`Assets/ACE/Code/README.md`](Assets/ACE/Code/README.md)
-2. [`Assets/ACE/Code/Scripts/README.md`](Assets/ACE/Code/Scripts/README.md)
-3. [`Assets/ACE/Art/README.md`](Assets/ACE/Art/README.md)
-4. [`Assets/ACE/Prefabs/README.md`](Assets/ACE/Prefabs/README.md)
-
-## Good mental model
-
-Treat this folder as the point where Airborne Renegade starts behaving like a simulator stack made of cooperating modules:
-
-- the airplane flies
-- the pilot interacts through input systems
-- sensors build awareness
-- combat systems act on that awareness
-- enemy systems create response and pressure
-- assets and scenes turn the code into missions
-
-That is the core value of this version.
+- [Code overview](Assets/ACE/Code/README.md)

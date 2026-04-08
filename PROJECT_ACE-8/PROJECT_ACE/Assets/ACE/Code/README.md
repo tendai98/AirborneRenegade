@@ -1,66 +1,63 @@
-# Assets / ACE / Code
+# Code overview
 
-This folder contains the main code architecture of the latest Airborne Renegade build.
+The code in `Assets/ACE/Code` is organized by function rather than by inheritance depth or engine subsystems.
 
-## Main areas
+## Main folders
 
-- `Characteristics`
-- `Controller`
-- `Scripts`
+- [Controller](Controller/README.md)  
+  The top-level aircraft coordinator that owns the Rigidbody loop.
 
-That split is meaningful:
+- [Characteristics](Characteristics/README.md)  
+  Aerodynamic and rotational behavior: lift, drag, pitch, roll, yaw, and banking.
 
-- **Characteristics** defines how the aircraft should behave as a flying object
-- **Controller** ties the aircraft object to Unity rigidbody handling
-- **Scripts** holds the subsystem-level logic that makes the project feel like a simulator
+- [Scripts](Scripts/README.md)  
+  The supporting systems that make the aircraft feel like a vehicle and combat platform rather than just a physics body.
 
-## Characteristics
+## Why the separation exists
 
-### `AirplaneCharacteristics.cs`
-This is the aircraft behavior model.
+The split is actually sensible for a prototype:
 
-It contains the parameters and runtime calculations that shape flight behavior, including ideas such as:
-- speed limits
-- lift
-- drag
-- flap effects
-- pitch / roll / yaw influence
-- banking effects
-- velocity alignment
+- `Controller` answers: **what gets updated every physics step?**
+- `Characteristics` answers: **how should the body behave in the air?**
+- `Scripts` answers: **what mission or hardware subsystem feeds into the aircraft?**
 
-This file is one of the best places to understand how the project turns player input into something that feels aircraft-like instead of just moving a rigidbody around.
+This keeps the project from collapsing into one giant “plane script”.
 
-## Controller
+## How the code interacts
 
-### `BaseRigidbodyController.cs`
-A lightweight base that centralizes rigidbody-driven physics updates.
+### Aircraft core
+- `BaseRigidbodyController` owns the Rigidbody reference and calls `HandlePhysics()` in `FixedUpdate`.
+- `AirplaneController` overrides that method and fans the update out to the engines, wheels, control surfaces, and characteristic model.
 
-### `AirplaneController.cs`
-The main airplane object controller. This file connects the aircraft rigidbody to the rest of the aircraft subsystems, including:
-- mass and center of gravity
-- engine handling
-- wheel handling
-- control-surface updates
-- characteristics updates
+### Flight behavior
+- `AirplaneCharacteristics` computes forward speed, lift, drag, and control torques.
 
-This file is effectively the “bring the airplane together” layer.
+### Input
+- `BaseAirplaneInput` provides normalized aircraft intent.
+- `HOTAS.cs` pulls real hardware state into Unity.
 
-## Scripts
+### Avionics and weapons
+- Sensor and weapon scripts mostly hang off the aircraft and work by:
+  - reading input/HOTAS state
+  - using trigger colliders and tags
+  - exporting strings over UDP/TCP
+  - toggling effects, audio, and child transforms
 
-This is where the project becomes much more than a basic aircraft controller.
+## Design character of the code
 
-Read the full subsystem breakdown here:
-- [`Scripts/README.md`](Scripts/README.md)
+This codebase prefers:
 
-## Recommended reading order
+- explicit MonoBehaviour references
+- readable, local logic
+- lots of small subsystem scripts
+- network messages as strings
+- direct Unity object lookups and tags
 
-1. `Characteristics/AirplaneCharacteristics.cs`
-2. `Controller/BaseRigidbodyController.cs`
-3. `Controller/AirplaneController.cs`
-4. [`Scripts/README.md`](Scripts/README.md)
+It does **not** prefer:
 
-That order gives you:
-- the flight model
-- the rigidbody execution pattern
-- the aircraft integration layer
-- the wider simulator systems
+- deep abstraction
+- generic service layers
+- typed networking protocols
+- centralized state ownership
+
+That tells you the project was built to get systems working together quickly and visibly.
