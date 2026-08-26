@@ -95,12 +95,10 @@ The older `PROJECT_ACE-*` folders are valuable because they show the feature bui
 
 ## Honest notes
 
-This project reads like a serious prototype, not a polished engine framework. That matters:
+This project reads like a serious prototype:
 
 - several systems use hard-coded IP addresses and ports
 - multiple scripts spin their own threads for network transmission
 - some keyboard paths are active while HOTAS paths exist but are commented out
 - several systems use string tags and encoded status strings instead of typed message contracts
 - some features are clearly “good enough to prove the subsystem” rather than final implementations
-
-That is not a flaw in the documentation. It is part of what the code is.
