@@ -2,11 +2,9 @@
 
 Airborne Renegade is a prototype combat flight-sim project built in Unity and supported by separate HOTAS firmware. This README pack is deliberately **code-first**: it explains what the major scripts do, how the subsystems talk to each other, and why the project is structured the way it is.
 
-The repo contains many historical Unity project snapshots (`PROJECT_ACE-1` through `PROJECT_ACE-8`) plus hardware controller firmware under `HOTAS_SYSTEM_CODE`. The densest and most integrated implementation lives in:
+The repo contains many historical Unity project snapshots (`PROJECT_ACE-1` through `PROJECT_ACE-9`) plus hardware controller firmware under `HOTAS_SYSTEM_CODE`. The **final build** is [`PROJECT_ACE-9`](PROJECT_ACE-9/README.md): the source behind the last game and FLCS builds, plus a bench that runs the whole stack on one PC. Playable Linux builds are on the [`final-build` release](https://github.com/tendai98/AirborneRenegade/releases/tag/final-build).
 
-- `PROJECT_ACE-8/PROJECT_ACE`
-
-That is the build this documentation focuses on.
+The code walkthrough below was written against `PROJECT_ACE-8/PROJECT_ACE`; PROJECT_ACE-9 keeps the same structure and adds the scripts listed in its README.
 
 ## What this documentation is trying to do
 
